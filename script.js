@@ -8,3 +8,50 @@ file.onchange = () => {
     if (!file.files.length) return;
     audio.src = URL.createObjectURL(file.files[0]);
 };
+
+
+function draw() {
+    analyzer.getByteFrequencyData(data);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const barWidth = canvas.width / data.length;
+
+    for (let i = 0; i < data.length; i++) {
+        const height = data[i];
+
+        ctx.fillRect(
+            i * barWidth,
+            canvas.height - height,
+            barWidth - 1,
+            height
+        );
+    }
+
+    // Keep draw function running
+    requestAnimationFrame(draw);
+}
+
+let audioCtx = null;
+let analyzer = null;
+let data = null;
+
+audio.onplay = () => {
+    if (!audioCtx) {
+        audioCtx = new AudioContext();
+
+        const source = audioCtx.createMediaElementSource(audio);
+        analyzer = audioCtx.createAnalyser();
+
+        source.connect(analyzer);
+        analyzer.connect(audioCtx.destination);
+
+        analyzer.fftSize = 128;
+
+        data = new Uint8Array(analyzer.frequencyBinCount);
+
+        draw();
+    }
+
+    audioCtx.resume();
+};
