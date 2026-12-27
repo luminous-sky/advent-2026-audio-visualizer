@@ -22,6 +22,8 @@ canvas.height = Math.max(MIN_HEIGHT, (window.innerHeight * 8) / 10);
 
 let ctx = canvas.getContext("2d");
 ctx.fillStyle = "white";
+ctx.strokeStyle = "white";
+ctx.lineWidth = 3;
 
 window.onresize = () => {
     canvas.width = Math.max(MIN_WIDTH, (window.innerWidth * 8) / 10);
@@ -34,17 +36,21 @@ window.onresize = () => {
 
 const BIN_COUNT = 16;
 
+let innerRotation = 0.0;
 function draw() {
     analyzer.getByteFrequencyData(data);
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const barWidth = 4;
-
+    const innerCount = 12;
+    
     const radius = 50;
     const baseAngle = Math.PI / 2;
     const angleOffset = 2*Math.PI / data.length;
+    const innerOffset = Math.PI*(radius-10) / innerCount;
 
+    // Visualizer
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.rotate(baseAngle);
     ctx.translate(-canvas.width / 2, -canvas.height / 2);
@@ -68,6 +74,26 @@ function draw() {
         ctx.rotate(angleOffset);
         ctx.translate(-canvas.width / 2, -canvas.height / 2);
     }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+    // Inner circle
+    ctx.beginPath();
+    ctx.ellipse(canvas.width / 2, canvas.height / 2, radius-15, radius-15, 0, 0, 2*Math.PI);
+    ctx.closePath();
+    ctx.fill();
+    
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(baseAngle + innerRotation);
+    ctx.translate(-canvas.width / 2, -canvas.height / 2);
+    
+    ctx.beginPath();
+    ctx.setLineDash([innerOffset]);
+    ctx.arc(canvas.width / 2, canvas.height / 2, radius-10, 0, 2*Math.PI);
+    ctx.closePath();
+
+    ctx.stroke();
+    if (!audio.paused) innerRotation += 0.005;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
