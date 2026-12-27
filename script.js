@@ -32,31 +32,43 @@ window.onresize = () => {
 }
 
 
-const BIN_COUNT = 128;
+const BIN_COUNT = 16;
 
 function draw() {
     analyzer.getByteFrequencyData(data);
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const barWidth = canvas.width / data.length;
+    const barWidth = 5;
 
+    const baseAngle = Math.PI / 2;
+    const angleOffset = 2*Math.PI / data.length;
+
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(baseAngle);
+    ctx.translate(-canvas.width / 2, -canvas.height / 2);
     for (let i = 0; i < data.length; i++) {
         // Adjust the height so that later frequencies appear higher
-        let adjustment = (Math.log(i) / Math.log(data.length)) + (i / data.length);
-        adjustment /= 2.0;
-
+        adjustment = (Math.log(i + data.length/2) / Math.log(data.length)) + (i / data.length);
+        adjustment /= 2.5;
+        
         // Fit the height to the canvas
         let height = data[i] * adjustment;
         height = (height / 255) * canvas.height;
-
+        
         ctx.fillRect(
-            i * barWidth,
-            canvas.height - height,
-            barWidth - 1,
-            height
+            (canvas.width / 2),
+            (canvas.height / 2),
+            height,
+            barWidth - 1
         );
+
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(angleOffset);
+        ctx.translate(-canvas.width / 2, -canvas.height / 2);
     }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     // Keep draw function running
     requestAnimationFrame(draw);
