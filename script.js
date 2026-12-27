@@ -99,8 +99,56 @@ function draw() {
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
+    // Draw other objects
+    drawExternal();
+
     // Keep draw function running
     requestAnimationFrame(draw);
+}
+
+function vwToPx(vw) {
+    return canvas.width * (vw / 100);
+}
+
+function vhToPx(vh) {
+    return canvas.height * (vh / 100);
+}
+
+function drawExternal() {
+    let smallSamples = [];
+    for (let i = 0; i < data.length; i += data.length / 4) {
+        let total = 0;
+        for (let j = i; j < i + (data.length / 4); j++) {
+            total += data[j];
+        }
+        total /= (data.length / 4);
+
+        smallSamples.push(total);
+    }
+
+    ctx.save();
+
+    // Temporarily update drawing settings
+    ctx.fillStyle = "yellow";
+    ctx.strokeStyle = "yellow";
+
+    let positions = [
+        vwToPx(25), vhToPx(83),
+        vwToPx(45), vhToPx(95),
+        vwToPx(55), vhToPx(87),
+        vwToPx(75), vhToPx(80),
+    ];
+
+    for (let i = 0; i < smallSamples.length; i++) {
+        if (!smallSamples[i]) continue;
+
+        ctx.beginPath();
+        ctx.ellipse(positions[2*i], positions[2*i + 1], smallSamples[i] / 12, smallSamples[i] / 12, 0, 0, 2*Math.PI);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    ctx.restore();
 }
 
 let audioCtx = null;
