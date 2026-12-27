@@ -4,11 +4,19 @@ const audio = document.getElementById("audio");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
+
+// Check for any already loaded files after reloading
+if (file.files.length > 0) {
+    audio.src = URL.createObjectURL(file.files[0]);
+}
+
 file.onchange = () => {
     if (!file.files.length) return;
     audio.src = URL.createObjectURL(file.files[0]);
 };
 
+
+const BIN_COUNT = 64;
 
 function draw() {
     analyzer.getByteFrequencyData(data);
@@ -46,7 +54,7 @@ audio.onplay = () => {
         source.connect(analyzer);
         analyzer.connect(audioCtx.destination);
 
-        analyzer.fftSize = 128;
+        analyzer.fftSize = BIN_COUNT*2;
 
         data = new Uint8Array(analyzer.frequencyBinCount);
 
