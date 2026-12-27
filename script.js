@@ -16,16 +16,16 @@ const MIN_WIDTH = 800;
 const MIN_HEIGHT = 300;
 const canvas = document.getElementById("canvas");
 
-// 80vw by 60vh
+// 80vw by 80vh
 canvas.width = Math.max(MIN_WIDTH, (window.innerWidth * 8) / 10);
-canvas.height = Math.max(MIN_HEIGHT, (window.innerHeight * 6) / 10);
+canvas.height = Math.max(MIN_HEIGHT, (window.innerHeight * 8) / 10);
 
 let ctx = canvas.getContext("2d");
 ctx.fillStyle = "white";
 
 window.onresize = () => {
     canvas.width = Math.max(MIN_WIDTH, (window.innerWidth * 8) / 10);
-    canvas.height = Math.max(MIN_HEIGHT, (window.innerHeight * 6) / 10);
+    canvas.height = Math.max(MIN_HEIGHT, (window.innerHeight * 8) / 10);
 
     ctx = canvas.getContext("2d");
     ctx.fillStyle = "white";
@@ -39,8 +39,9 @@ function draw() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const barWidth = 5;
+    const barWidth = 4;
 
+    const radius = 50;
     const baseAngle = Math.PI / 2;
     const angleOffset = 2*Math.PI / data.length;
 
@@ -54,13 +55,13 @@ function draw() {
         
         // Fit the height to the canvas
         let height = data[i] * adjustment;
-        height = (height / 255) * canvas.height;
+        height = (height / 255) * 0.8*canvas.height;
         
         ctx.fillRect(
-            (canvas.width / 2),
+            (canvas.width / 2) + radius,
             (canvas.height / 2),
             height,
-            barWidth - 1
+            barWidth
         );
 
         ctx.translate(canvas.width / 2, canvas.height / 2);
