@@ -32,7 +32,7 @@ window.onresize = () => {
 }
 
 
-const BIN_COUNT = 64;
+const BIN_COUNT = 128;
 
 function draw() {
     analyzer.getByteFrequencyData(data);
@@ -42,7 +42,13 @@ function draw() {
     const barWidth = canvas.width / data.length;
 
     for (let i = 0; i < data.length; i++) {
-        const height = data[i];
+        // Adjust the height so that later frequencies appear higher
+        let adjustment = (Math.log(i) / Math.log(data.length)) + (i / data.length);
+        adjustment /= 2.0;
+
+        // Fit the height to the canvas
+        let height = data[i] * adjustment;
+        height = (height / 255) * canvas.height;
 
         ctx.fillRect(
             i * barWidth,
@@ -71,6 +77,7 @@ audio.onplay = () => {
         analyzer.connect(audioCtx.destination);
 
         analyzer.fftSize = BIN_COUNT*2;
+        analyzer.smoothingTimeConstant = 0.9;
 
         data = new Uint8Array(analyzer.frequencyBinCount);
 
