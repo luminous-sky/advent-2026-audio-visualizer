@@ -31,6 +31,8 @@ window.onresize = () => {
 
     ctx = canvas.getContext("2d");
     ctx.fillStyle = "white";
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 3;
 }
 
 
@@ -91,8 +93,8 @@ function draw() {
     ctx.setLineDash([innerOffset]);
     ctx.arc(canvas.width / 2, canvas.height / 2, radius-10, 0, 2*Math.PI);
     ctx.closePath();
-
     ctx.stroke();
+    
     if (!audio.paused) innerRotation += 0.005;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
